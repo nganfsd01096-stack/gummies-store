@@ -1,0 +1,2169 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GUMMIES - Squishy Store</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+    --pink:#f5a6c8;
+    --dark-pink:#e77eac;
+    --light-pink:#fff0f6;
+    --cream:#fffaf5;
+    --brown:#76565e;
+    --text:#57454b;
+    --white:#fff;
+    --shadow:0 5px 20px rgba(190,120,150,.12);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:var(--cream);color:var(--text)}
+button,input,select,textarea{font-family:inherit}
+button{cursor:pointer;border:none}
+img{max-width:100%}
+
+.toast{
+    position:fixed;
+    right:24px;
+    bottom:24px;
+    z-index:9999;
+    max-width:min(360px,calc(100vw - 32px));
+    padding:13px 20px;
+    background:#fff;
+    color:var(--brown);
+    border:1px solid #f5c5d8;
+    border-left:5px solid var(--pink);
+    border-radius:14px;
+    box-shadow:0 5px 22px rgba(190,120,150,.2);
+    font-size:14px;
+    font-weight:800;
+    opacity:0;
+    visibility:hidden;
+    transform:translateY(12px);
+    pointer-events:none;
+    transition:opacity .25s,transform .25s,visibility .25s;
+}
+.toast.show{
+    opacity:1;
+    visibility:visible;
+    transform:translateY(0);
+}
+
+header{
+    background:white;padding:15px 6%;display:flex;
+    align-items:center;justify-content:space-between;
+    gap:20px;box-shadow:var(--shadow);position:sticky;
+    top:0;z-index:100
+}
+.logo{font-size:29px;font-weight:900;color:var(--dark-pink);letter-spacing:2px;white-space:nowrap}
+.logo span{color:var(--brown)}
+nav{display:flex;align-items:center;gap:25px}
+nav a{text-decoration:none;color:var(--brown);font-weight:800}
+nav a:hover{color:var(--dark-pink)}
+.header-actions{display:flex;gap:10px;align-items:center}
+
+.btn{
+    padding:11px 18px;border-radius:25px;background:var(--pink);
+    color:white;font-weight:800;transition:.2s
+}
+.btn:hover{background:var(--dark-pink);transform:translateY(-2px)}
+.btn-outline{background:white;border:2px solid var(--pink);color:var(--dark-pink)}
+.btn-outline:hover{background:var(--light-pink);color:var(--dark-pink)}
+.btn-small{padding:7px 13px;font-size:13px}
+
+.hero{
+    padding:55px 7%;background:linear-gradient(120deg,#ffe5ef,#fff6eb);
+    display:flex;align-items:center;justify-content:space-between;
+    gap:45px;min-height:390px
+}
+.hero-content{max-width:600px;flex:1}
+.hero h1{font-size:clamp(35px,5vw,58px);line-height:1.15;color:var(--dark-pink);font-weight:900}
+.hero p{margin:18px 0 25px;font-size:17px;line-height:1.7}
+.hero-logo-frame{
+    width:330px;height:280px;flex-shrink:0;display:flex;
+    align-items:center;justify-content:center;padding:18px;
+    background:rgba(255,255,255,.65);border:2px solid rgba(255,255,255,.9);
+    border-radius:30px;box-shadow:0 10px 30px rgba(190,120,150,.12);overflow:hidden
+}
+.hero-logo-frame img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
+
+.section{padding:55px 7%}
+.section-title{text-align:center;margin-bottom:30px}
+.section-title h2{font-size:32px;color:var(--dark-pink);font-weight:900}
+.section-title p{margin-top:7px;color:#987b82}
+.toolbar{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:25px}
+.search-box{flex:1;min-width:220px}
+.search-box input,.toolbar select{
+    width:100%;padding:12px 16px;border:1px solid #f0ccda;
+    border-radius:25px;outline:none;background:white;color:var(--text);font-size:14px
+}
+.toolbar select{width:190px}
+.category-list{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:25px;justify-content:center}
+.category-btn{
+    background:white;border:1px solid #f1c5d7;color:var(--brown);
+    border-radius:25px;padding:9px 17px;font-weight:800
+}
+.category-btn.active,.category-btn:hover{background:var(--pink);color:white}
+
+.product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:25px 20px}
+.product-card{
+    background:transparent;border-radius:0;overflow:visible;
+    box-shadow:none;transition:.25s;cursor:pointer;border:none;min-width:0
+}
+.product-card:hover{transform:translateY(-4px);box-shadow:none}
+.product-img{
+    width:100%;aspect-ratio:1/1;height:auto;display:flex;
+    align-items:center;justify-content:center;padding:0;overflow:hidden;
+    background:#fff;border-radius:28px;margin-bottom:14px
+}
+.product-img img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.product-info{padding:0 2px 12px}
+.product-category{color:#c18a9e;font-size:12px;font-weight:800}
+.product-info h3{font-size:19px;margin:5px 0;color:#e8a6bd;font-weight:900}
+.product-price{color:var(--brown);font-size:18px;font-weight:700;margin:5px 0}
+.product-stock{font-size:12px;color:#9b858b;margin-bottom:8px}
+.product-variants{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 12px}
+.product-variant-tag{
+    background:#fff0f6;color:#d879a1;border:1px solid #f5c6da;
+    border-radius:15px;padding:4px 9px;font-size:11px;font-weight:800
+}
+.product-actions{display:flex;gap:7px;margin-top:10px}
+.product-actions button{flex:1;font-size:12px;padding:9px 5px;border-radius:20px}
+.empty{text-align:center;padding:35px;color:#a78b93;grid-column:1/-1}
+
+footer{background:#ffe8f0;text-align:center;padding:35px 15px;margin-top:30px;line-height:1.8}
+footer h2{color:var(--dark-pink);margin-bottom:8px}
+
+.modal{
+    display:none;position:fixed;inset:0;z-index:300;
+    background:rgba(60,35,45,.45);justify-content:center;
+    align-items:center;padding:15px
+}
+.modal.show{display:flex}
+.modal-box{
+    background:white;width:100%;max-width:600px;max-height:90vh;
+    overflow-y:auto;border-radius:22px;padding:25px;position:relative
+}
+.modal-box.large{max-width:850px}
+.close-btn{
+    position:absolute;right:18px;top:15px;background:var(--light-pink);
+    color:var(--dark-pink);border-radius:50%;width:34px;height:34px;
+    font-size:20px;font-weight:900
+}
+.modal-title{font-size:25px;color:var(--dark-pink);margin-bottom:20px;padding-right:35px;font-weight:900}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-weight:800;margin-bottom:6px;font-size:14px}
+.form-group input,.form-group textarea,.form-group select{
+    width:100%;padding:11px 13px;border:1px solid #efcbd9;
+    border-radius:10px;outline:none;font-size:14px;color:var(--text);background:white
+}
+.form-group textarea{min-height:75px;resize:vertical}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--pink)}
+
+.detail-layout{display:grid;grid-template-columns:1fr 1fr;gap:25px;align-items:center}
+.detail-image{
+    width:100%;min-height:350px;display:flex;align-items:center;
+    justify-content:center;padding:10px;background:transparent;
+    border:none;overflow:hidden
+}
+.detail-image img{width:100%;height:auto;max-height:520px;object-fit:contain;object-position:center;display:block}
+.detail-info h2{font-size:27px;margin-bottom:8px}
+.detail-info p{line-height:1.7;margin:12px 0}
+.detail-price{color:var(--dark-pink);font-size:25px;font-weight:900}
+.variant-list{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px}
+.variant-btn{padding:8px 15px;background:white;border:1px solid var(--pink);color:var(--brown);border-radius:20px}
+.variant-btn.active{background:var(--pink);color:white}
+
+.cart-item{
+    display:flex;justify-content:space-between;gap:15px;
+    padding:13px 0;border-bottom:1px solid #f7e5ec;align-items:center
+}
+.cart-item-info{flex:1}
+.cart-item-info strong{display:block}
+.cart-item-info small{color:#a18b91}
+.qty-control{display:flex;align-items:center;gap:8px}
+.qty-control button{background:var(--light-pink);color:var(--dark-pink);border-radius:50%;width:27px;height:27px;font-weight:900}
+.cart-total{display:flex;justify-content:space-between;font-size:20px;font-weight:900;margin:20px 0}
+
+.payment-option{
+    display:flex;gap:10px;align-items:center;padding:13px;
+    border:1px solid #f0cad9;border-radius:12px;margin-bottom:10px;cursor:pointer
+}
+.payment-option:has(input:checked){background:var(--light-pink);border-color:var(--dark-pink)}
+.payment-option input{accent-color:var(--dark-pink);width:17px;height:17px}
+.payment-summary{background:#fff2f7;padding:15px;border-radius:13px;margin:15px 0;line-height:1.9}
+.payment-summary .amount{color:var(--dark-pink);font-size:23px;font-weight:900}
+.order-code{
+    font-size:25px;letter-spacing:5px;font-weight:900;color:var(--dark-pink);
+    text-align:center;padding:10px;background:white;border:1px dashed var(--pink);
+    border-radius:10px;margin:10px 0
+}
+.qr-area{text-align:center;padding:15px;background:#fff9fc;border-radius:13px;margin:15px 0}
+.qr-area img{width:220px;max-width:100%;display:block;margin:10px auto}
+.qr-placeholder{padding:20px;background:white;border-radius:10px;font-size:13px;line-height:1.7}
+.note{color:#987e86;font-size:12px;line-height:1.6}
+.proof-preview{max-width:100%;max-height:200px;display:block;margin-top:10px;border-radius:10px}
+
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:550px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #f3e2e9;font-size:13px}
+th{background:#fff0f5;color:var(--brown)}
+.status{display:inline-block;padding:5px 10px;border-radius:15px;background:#fff0d9;color:#b17c36;font-size:11px;font-weight:900}
+.admin-actions{display:flex;gap:6px;flex-wrap:wrap}
+.admin-actions button{padding:6px 10px;border-radius:15px;font-size:11px;font-weight:800;background:var(--light-pink);color:var(--dark-pink)}
+.admin-product-form{background:#fff8fb;padding:16px;border-radius:15px;margin-bottom:20px}
+.admin-product-form h3{margin-bottom:12px;color:var(--dark-pink)}
+.admin-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.admin-grid .full{grid-column:1/-1}
+.order-detail{background:#fff8fb;padding:15px;border-radius:12px;margin:10px 0;line-height:1.8}
+.order-detail img{max-width:100%;max-height:300px;display:block;margin:10px 0;border-radius:10px}
+.hidden{display:none!important}
+
+@media(max-width:900px){
+    .product-grid{grid-template-columns:repeat(3,1fr)}
+    .hero-logo-frame{width:260px;height:240px}
+}
+@media(max-width:650px){
+    header{flex-wrap:wrap;padding:12px 5%}
+    nav{order:3;width:100%;justify-content:center;gap:15px;font-size:13px}
+    .logo{font-size:24px}
+    .header-actions{gap:6px}
+    .header-actions .btn{padding:8px 12px;font-size:12px}
+    .hero{padding:35px 6%;flex-direction:column;text-align:center;gap:25px}
+    .hero-logo-frame{width:min(280px,100%);height:220px}
+    .hero p{font-size:15px}
+    .product-grid{grid-template-columns:repeat(2,1fr);gap:18px 12px}
+    .product-img{height:auto;aspect-ratio:1/1;border-radius:22px}
+    .product-info{padding:0 2px 10px}
+    .product-info h3{font-size:15px}
+    .product-price{font-size:16px}
+    .product-actions{flex-direction:column}
+    .section{padding:40px 5%}
+    .detail-layout{grid-template-columns:1fr}
+    .detail-image{min-height:230px;max-height:380px}
+    .detail-image img{max-height:350px}
+    .admin-grid{grid-template-columns:1fr}
+    .admin-grid .full{grid-column:auto}
+    .cart-item{flex-wrap:wrap}
+    .toast{right:16px;bottom:16px}
+}
+
+#adminView{position:fixed;inset:0;z-index:500;background:#fffafc;overflow:auto}
+.admin-shell{display:grid;grid-template-columns:235px minmax(0,1fr);min-height:100vh;background:#fffafc}
+.sidebar{background:#fff;border-right:1px solid #f2e5e9;padding:24px 17px;min-height:100vh}
+.side-logo{font-size:27px;font-weight:1000;color:var(--dark-pink);padding:0 12px 28px;letter-spacing:2px}
+.side-label{font-size:11px;letter-spacing:1.5px;color:#b49b9e;font-weight:900;padding:15px 12px 8px}
+.side-btn{display:block;width:100%;text-align:left;background:transparent;padding:13px 14px;border-radius:11px;margin:3px 0;font-weight:800;color:#796b6b;white-space:nowrap}
+.side-btn.active,.side-btn:hover{background:var(--light-pink);color:#d66e96}
+.admin-main{min-width:0}
+.admin-top{background:#fff;padding:18px 28px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f2e5e9;gap:15px;position:sticky;top:0;z-index:5}
+.admin-content{padding:28px;max-width:1450px;margin:auto}
+.admin-content h1{font-size:30px;margin:0 0 5px;color:var(--text)}
+.admin-sub{color:#927f79;margin:0 0 25px}
+.admin-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;margin-bottom:25px}
+.admin-stat,.admin-card{background:#fff;padding:20px;border-radius:16px;box-shadow:0 5px 22px #82555517;margin-bottom:22px;min-width:0}
+.admin-stat span{color:#927f79;font-weight:700}
+.admin-stat strong{display:block;font-size:25px;margin-top:10px;overflow-wrap:anywhere}
+.admin-panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}
+.admin-panel-head h2{margin:0;font-size:21px}
+.admin-table{width:100%;border-collapse:collapse;min-width:680px}
+.admin-table th{text-align:left;color:#a18c8e;font-size:13px;background:#fff8fa}
+.admin-table td,.admin-table th{padding:13px 11px;border-bottom:1px solid #f3e9eb}
+.admin-table td{font-weight:700;vertical-align:middle}
+.admin-product-cell{display:flex;align-items:center;gap:10px;min-width:160px}
+.admin-thumb{width:45px;height:45px;border-radius:10px;background:var(--light-pink);display:grid;place-items:center;overflow:hidden;flex-shrink:0}
+.admin-thumb img{width:100%;height:100%;object-fit:contain}
+.admin-action,.admin-switch{background:var(--light-pink);color:#d66e96;padding:8px 11px;border-radius:8px;font-weight:800;margin:2px}
+.admin-status-select{max-width:190px;width:100%;padding:8px 10px;border:1px solid #f0cad9;border-radius:9px;background:#fff8fb;color:var(--brown);font:700 12px Nunito,sans-serif}
+.customer-orders-panel{margin-top:18px;background:#fff8fb;border:1px solid #f3d6e1;border-radius:14px;padding:16px;line-height:1.7}
+.customer-order-card{background:#fff;border:1px solid #f2e5e9;border-radius:11px;padding:13px;margin:10px 0}
+.tracking-card{margin-top:18px;padding:16px;background:#fff8fb;border:1px solid #f3d6e1;border-radius:14px;line-height:1.7;overflow-wrap:anywhere}
+.tracking-step{display:flex;gap:11px;align-items:flex-start;padding:9px 0;color:#b6a5aa}
+.tracking-dot{width:23px;height:23px;flex:0 0 23px;border-radius:50%;display:grid;place-items:center;background:#f3e8ed;color:#a9949b;font-size:12px;font-weight:900}
+.tracking-step.done{color:#6f5961;font-weight:800}
+.tracking-step.done .tracking-dot{background:#f5a6c8;color:white}
+.tracking-step.current{color:#d66e96;font-weight:900}
+.tracking-step.current .tracking-dot{background:#d66e96;color:white;box-shadow:0 0 0 4px #fde5ef}
+.tracking-cancelled{padding:12px;background:#fff0f1;border-radius:10px;color:#bd5968;font-weight:800;margin-top:12px}
+
+.status-filter-list{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.status-filter-btn{padding:8px 13px;border:1px solid #f0cad9;border-radius:20px;background:#fff;color:#8a6b75;font-size:12px;font-weight:800}
+.status-filter-btn.active,.status-filter-btn:hover{background:var(--pink);color:#fff;border-color:var(--pink)}
+.status-group-title{margin:18px 0 9px;color:var(--dark-pink);font-size:15px;font-weight:900}
+.customer-order-card .status{margin-left:4px}
+.admin-status{padding:6px 10px;border-radius:20px;font-size:12px;background:#fff0d8;color:#a77932;white-space:nowrap}
+.admin-status.done{background:#e5f5e9;color:#57956b}
+.admin-status.cancel{background:#ffe5e8;color:#c75e71}
+.admin-section{display:none}
+.admin-section.active{display:block}
+.admin-cart-total{font-size:18px;font-weight:900;text-align:right;padding:18px 5px;color:var(--dark-pink)}
+.admin-empty{text-align:center;padding:30px;color:#927f79}
+.admin-detail{background:#fff7fa;border:1px solid #f3d6e1;border-radius:14px;padding:18px;margin-top:18px;line-height:1.8;overflow-wrap:anywhere}
+.admin-detail img{display:block;max-width:min(320px,100%);max-height:320px;object-fit:contain;margin:10px 0;border-radius:10px}
+@media(max-width:900px){
+ .admin-shell{grid-template-columns:1fr}
+ .sidebar{min-height:0;display:flex;align-items:center;overflow-x:auto;gap:5px;padding:10px;position:sticky;top:0;z-index:6;border-right:0;border-bottom:1px solid #f2e5e9}
+ .side-logo{font-size:18px;padding:0 10px;align-self:center}
+ .side-label{display:none}
+ .side-btn{width:auto;margin:0;padding:10px 12px;font-size:12px}
+ .admin-top{padding:13px 16px}
+ .admin-content{padding:18px}
+ .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+ .admin-stats{grid-template-columns:1fr 1fr;gap:10px}
+ .admin-stat,.admin-card{padding:14px}
+ .admin-stat strong{font-size:19px}
+ .admin-content h1{font-size:25px}
+ .admin-top strong{font-size:12px}
+ .admin-switch{font-size:11px;padding:7px}
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<header>
+    <div class="logo">GUMMIES<span></span></div>
+
+    <nav>
+        <a href="#home">Trang chủ</a>
+        <a href="#products">Sản phẩm</a>
+        <a href="#contact">Liên hệ</a>
+        <a href="javascript:void(0)" onclick="openOrderTracking()">Theo dõi đơn hàng</a>
+    </nav>
+
+    <div class="header-actions">
+        <button class="btn btn-outline" onclick="openCart()">
+            🛒 Giỏ hàng (<span id="cartCount">0</span>)
+        </button>
+        <button class="btn" onclick="openAdminLogin()">Admin</button>
+    </div>
+</header>
+
+<section class="hero" id="home">
+    <div class="hero-content">
+        <h1>GUMMIES<br>Squishy Store </h1>
+        <p>
+            Một chiếc squishy có thể khiến bạn
+            trở nên thư giãn hơn. Cùng khám phá bộ sưu tập
+            squishy tại GUMMIES nhé!
+        </p>
+        <a href="#products" class="btn" style="display:inline-block;text-decoration:none">
+            Khám phá ngay 
+        </a>
+    </div>
+
+    <div class="hero-logo-frame">
+        <img src="image/logo.png" alt="GUMMIES Logo">
+    </div>
+</section>
+
+<section class="section" id="products">
+    <div class="section-title">
+        <h2>Sản phẩm</h2>
+    </div>
+
+    <div class="toolbar">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Tìm kiếm sản phẩm..." oninput="renderProducts()">
+        </div>
+
+        <select id="sortSelect" onchange="renderProducts()">
+            <option value="default">Sắp xếp mặc định</option>
+            <option value="low">Giá thấp đến cao</option>
+            <option value="high">Giá cao đến thấp</option>
+            <option value="name">Tên A - Z</option>
+        </select>
+    </div>
+
+    <div class="category-list" id="categoryList"></div>
+    <div class="product-grid" id="productGrid"></div>
+</section>
+
+<footer id="contact">
+    <h2>GUMMIES </h2>
+    <p>Squishy Store - Little things, big happiness!</p>
+    <p>Hotline: 1900 6736</p>
+    <p>© 2026 GUMMIES. All rights reserved.</p>
+</footer>
+
+<div class="modal" id="trackingModal">
+    <div class="modal-box">
+        <button class="close-btn" onclick="closeModal('trackingModal')">×</button>
+        <h2 class="modal-title">Theo dõi đơn hàng</h2>
+        <p style="margin:-8px 0 18px;color:#987b82;line-height:1.6">Chỉ cần nhập số điện thoại đã đặt hàng để xem tất cả đơn hàng và tiến độ tương ứng.</p>
+        <form id="trackingForm">
+            <div class="form-group">
+                <label>Số điện thoại đặt hàng</label>
+                <input type="tel" id="trackingPhone" required placeholder="Nhập số điện thoại đã đặt hàng">
+            </div>
+            <button class="btn" type="submit" style="width:100%">Tra cứu tất cả đơn hàng</button>
+        </form>
+        <div id="trackingResult"></div>
+    </div>
+</div>
+
+<div class="modal" id="detailModal">
+    <div class="modal-box large">
+        <button class="close-btn" onclick="closeModal('detailModal')">×</button>
+        <div id="detailContent"></div>
+    </div>
+</div>
+
+<div class="modal" id="variantModal">
+    <div class="modal-box">
+        <button class="close-btn" onclick="closeModal('variantModal')">×</button>
+        <h2 class="modal-title" id="variantModalTitle">Chọn phân loại </h2>
+        <p style="margin-bottom:15px">Vui lòng chọn phân loại sản phẩm bạn muốn mua</p>
+        <div class="variant-list" id="variantPickerOptions"></div>
+        <div class="form-group" style="margin-top:15px">
+            <label for="quickAddQty">Số lượng muốn mua</label>
+            <input id="quickAddQty" type="number" min="1" value="1" step="1">
+        </div>
+        <button class="btn" style="width:100%" onclick="finishQuickAdd()">Thêm vào giỏ hàng</button>
+    </div>
+</div>
+
+<div class="modal" id="cartModal">
+    <div class="modal-box">
+        <button class="close-btn" onclick="closeModal('cartModal')">×</button>
+        <h2 class="modal-title">Giỏ hàng của bạn 🛒</h2>
+        <div id="cartContent"></div>
+    </div>
+</div>
+
+<div class="modal" id="checkoutModal">
+    <div class="modal-box">
+        <button class="close-btn" onclick="closeModal('checkoutModal')">×</button>
+        <h2 class="modal-title">Thông tin đặt hàng </h2>
+
+        <form id="checkoutForm">
+            <div class="form-group">
+                <label>Họ và tên *</label>
+                <input id="buyerName" required placeholder="Nhập họ tên">
+            </div>
+
+            <div class="form-group">
+                <label>Số điện thoại *</label>
+                <input id="buyerPhone" required placeholder="Nhập số điện thoại">
+            </div>
+
+            <div class="form-group">
+                <label>Địa chỉ nhận hàng *</label>
+                <textarea id="buyerAddress" required placeholder="Nhập địa chỉ nhận hàng"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Ghi chú</label>
+                <textarea id="buyerNote" placeholder="Ghi chú thêm nếu có..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Phương thức thanh toán *</label>
+
+                <label class="payment-option">
+                    <input type="radio" name="paymentMethod" value="full" checked onchange="updatePaymentPreview()">
+                    <span><strong>CK Full</strong><br><small>Chuyển khoản toàn bộ đơn hàng</small></span>
+                </label>
+
+                <label class="payment-option">
+                    <input type="radio" name="paymentMethod" value="deposit" onchange="updatePaymentPreview()">
+                    <span><strong>Cọc 50%</strong><br><small>Chuyển khoản trước 50% giá trị đơn hàng</small></span>
+                </label>
+            </div>
+
+            <div id="paymentPreview" class="payment-summary"></div>
+
+            <button type="submit" class="btn" style="width:100%">
+                Tiếp tục thanh toán 
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="modal" id="paymentModal">
+    <div class="modal-box">
+        <button class="close-btn" onclick="closeModal('paymentModal')">×</button>
+        <h2 class="modal-title">Thanh toán đơn hàng </h2>
+        <div id="paymentContent"></div>
+
+        <div class="form-group">
+            <label>Ảnh xác nhận chuyển khoản *</label>
+            <input type="file" id="paymentProofInput" accept="image/*">
+            <p class="note">Vui lòng tải ảnh xác nhận chuyển khoản lên trước khi xác nhận đơn hàng</p>
+            <img id="proofPreview" class="proof-preview hidden" alt="Ảnh xác nhận">
+        </div>
+
+        <button class="btn" style="width:100%" onclick="confirmOrder()">
+            Xác nhận đặt hàng 
+        </button>
+    </div>
+</div>
+
+<div class="modal" id="adminLoginModal">
+    <div class="modal-box">
+        <button class="close-btn" onclick="closeModal('adminLoginModal')">×</button>
+        <h2 class="modal-title">Admin Login</h2>
+
+        <div class="form-group">
+            <label>Mật khẩu quản trị</label>
+            <input type="password" id="adminPassword" placeholder="Nhập mật khẩu">
+        </div>
+
+        <button class="btn" style="width:100%" onclick="loginAdmin()">Đăng nhập</button>
+    </div>
+</div>
+
+<div id="adminView" class="hidden">
+    <div class="admin-shell">
+        <aside class="sidebar">
+            <div class="side-logo">GUMMIES</div>
+            <div class="side-label">MENU QUẢN LÝ</div>
+            <button class="side-btn active" onclick="adminTab('overview',this)">▦ Tổng quan</button>
+            <button class="side-btn" onclick="adminTab('products',this)">Sản phẩm</button>
+            <button class="side-btn" onclick="adminTab('orders',this)">▤ Đơn hàng</button>
+            <button class="side-btn" onclick="adminTab('cart',this)">🛒 Giỏ hàng</button>
+            <button class="side-btn" onclick="adminTab('customers',this)">♙ Khách hàng</button>
+        </aside>
+
+        <main class="admin-main">
+            <div class="admin-top">
+                <strong>GUMMIES / ADMIN DASHBOARD</strong>
+                <button class="admin-switch" onclick="showShop()">← Giao diện người mua</button>
+            </div>
+
+            <div class="admin-content">
+                <section class="admin-section active" id="overviewSection">
+                    <h1>Tổng quan</h1>
+                    <p class="admin-sub">Theo dõi tình hình hoạt động của cửa hàng GUMMIES</p>
+                    <div class="admin-stats">
+                        <div class="admin-stat"><span>Tổng sản phẩm</span><strong id="overviewProductCount">0</strong></div>
+                        <div class="admin-stat"><span>Tổng đơn hàng</span><strong id="overviewOrderCount">0</strong></div>
+                        <div class="admin-stat"><span>Khách hàng</span><strong id="overviewCustomerCount">0</strong></div>
+                        <div class="admin-stat"><span>Doanh thu đơn hoàn thành</span><strong id="overviewRevenue">0đ</strong></div>
+                    </div>
+                    <div class="admin-card">
+                        <div class="admin-panel-head"><h2>Đơn hàng gần đây</h2></div>
+                        <div class="table-wrap">
+                            <table class="admin-table">
+                                <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Tổng tiền</th><th>Trạng thái</th></tr></thead>
+                                <tbody id="overviewRecentOrders"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="admin-section" id="productsSection">
+                    <h1>Quản lý sản phẩm</h1>
+                    <p class="admin-sub">Thêm, chỉnh sửa và cập nhật thông tin sản phẩm.</p>
+                    <div class="admin-product-form">
+                        <h3 id="productFormTitle">Thêm sản phẩm mới</h3>
+                        <form id="productForm">
+                            <input type="hidden" id="editProductId">
+                            <div class="admin-grid">
+                                <div class="form-group">
+                                    <label>Tên sản phẩm *</label>
+                                    <input id="productName" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Giá bán *</label>
+                                    <input id="productPrice" type="number" min="0" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Số lượng tồn kho *</label>
+                                    <input id="productStock" type="number" min="0" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Danh mục *</label>
+                                    <input id="productCategory" required placeholder="VD: Chiboki">
+                                </div>
+                                <div class="form-group full">
+                                    <label>Đường dẫn ảnh</label>
+                                    <input id="productSrc" placeholder="VD: image/product.jpg">
+                                </div>
+                                <div class="form-group full">
+                                    <label>Mô tả</label>
+                                    <textarea id="productDesc"></textarea>
+                                </div>
+                                <div class="form-group full">
+                                    <label>Phân loại sản phẩm</label>
+                                    <input id="productVariants" placeholder="VD: Trắng, Vàng, Hồng">
+                                    <p class="note">Nhập các phân loại cách nhau bằng dấu phẩy</p>
+                                </div>
+                            </div>
+                            <button class="btn" type="submit">Lưu sản phẩm</button>
+                            <button class="btn btn-outline" type="button" onclick="resetProductForm()">Làm mới</button>
+                        </form>
+                    </div>
+                    <div class="admin-card">
+                        <div class="admin-panel-head"><h2>Danh sách sản phẩm</h2></div>
+                        <div class="table-wrap">
+                            <table class="admin-table">
+                                <thead><tr><th>Sản phẩm</th><th>Giá</th><th>Kho</th><th>Danh mục</th><th>Thao tác</th></tr></thead>
+                                <tbody id="adminProductList"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="admin-section" id="ordersSection">
+                    <h1>Quản lý đơn hàng</h1>
+                    <p class="admin-sub">Xem thông tin đơn hàng, ảnh chuyển khoản và cập nhật trạng thái</p>
+                    <div class="admin-card">
+                        <div id="adminOrderStatusFilters" class="status-filter-list"></div>
+                        <div class="table-wrap">
+                            <table class="admin-table">
+                                <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                                <tbody id="adminOrderList"></tbody>
+                            </table>
+                        </div>
+                        <div id="adminOrderDetail"></div>
+                    </div>
+                </section>
+
+                <section class="admin-section" id="cartSection">
+                    <h1>Quản lý giỏ hàng</h1>
+                    <p class="admin-sub">Danh sách sản phẩm hiện đang được lưu trong giỏ hàng trên trình duyệt này</p>
+                    <div class="admin-card">
+                        <div class="table-wrap">
+                            <table class="admin-table">
+                                <thead><tr><th>Sản phẩm</th><th>Phân loại</th><th>Số lượng</th><th>Thành tiền</th><th>Thao tác</th></tr></thead>
+                                <tbody id="adminCartList"></tbody>
+                            </table>
+                        </div>
+                        <div id="adminCartTotal" class="admin-cart-total"></div>
+                    </div>
+                </section>
+
+                <section class="admin-section" id="customersSection">
+                    <h1>Quản lý khách hàng</h1>
+                    <p class="admin-sub">Thông tin khách hàng được tổng hợp từ các đơn hàng đã đặt</p>
+                    <div class="admin-card">
+                        <div class="table-wrap">
+                            <table class="admin-table">
+                                <thead><tr><th>Khách hàng</th><th>Số điện thoại</th><th>Địa chỉ</th><th>Số đơn</th><th>Tổng mua</th><th>Đơn hàng</th></tr></thead>
+                                <tbody id="adminCustomerList"></tbody>
+                            </table>
+                        </div>
+                        <div id="customerOrdersDetail"></div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+const BANK_INFO = {
+    bankCode:"MBBank",
+    accountNumber:"0856920473",
+    accountName:"HỘ KINH DOANH GUMMIES STORE"
+};
+
+const ghostImage = "image/ghost.jpg";
+const kemImage = "image/kemdanhrang.jpg";
+const kimImage = "image/kimtuyen.jpg";
+const haicauImage = "image/haicau.jpg";
+const tofuImage = "image/tofu.jpg";
+const suaImage = "image/sua.jpg";
+const inisImage = "image/inis.jpg";
+const goiImage = "image/gối.jpg";
+const xanhImage = "image/xanh.jpg";
+const xacuopImage = "image/xacuop.jpg";
+const cottonImage = "image/cotton.jpg";
+const chuoiImage = "image/chuoi.jpg";
+const daiImage = "image/dai.jpg";
+const chocoImage = "image/choco.jpg";
+const phomaiImage = "image/phomai.jpg";
+
+const initialProducts = [
+    {
+        id:1,name:"Snow ghost",price:160000,stock:20,
+        category:"Moozy",src:ghostImage,
+        desc:"Squishy chậm tăng",
+        variants:["Trắng","Vàng","Hồng"]
+    },
+    {
+        id:2,name:"Kem đánh răng trơn",price:150000,stock:15,
+        category:"Chiboki",src:kemImage,
+        desc:"Chất vaseline",
+        variants:["Xanh","Trắng","Hồng"]
+    },
+    {
+        id:3,name:"Kem đánh răng kim tuyến",price:165000,stock:18,
+        category:"Chiboki",src:kimImage,
+        desc:"Chất vaseline",
+        variants:["Đỏ","Xanh dương","Xanh lá"]
+    },
+    {
+        id:4,name:"Hải cẩu",price:180000,stock:12,
+        category:"Hachimi",src:haicauImage,
+        desc:"Squishy chậm tăng",
+        variants:["Trắng","Hồng"]
+    },
+    {
+        id:5,name:"Phô mai 7cm",price:160000,stock:9,
+        category:"Chiboki",src:phomaiImage,
+        desc:"Chất vaseline",
+        variants:["Vàng"]
+    },
+    {
+        id:6,name:"Hộp sữa mini",price:150000,stock:14,
+        category:"Chiboki",src:suaImage,
+        desc:"Hình dáng vừa tay",
+        variants:["Sữa","Sữa dâu","Sữa chuối","Sữa chocomint"]
+    },
+    {
+        id:7,name:"Bánh dứa mint",price:100000,stock:16,
+        category:"Duu",src:chocoImage,
+        desc:"Crunchy squishy",
+        variants:["Xanh mint"]
+    },
+    {
+        id:8,name:"Chuối Hachimi",price:155000,stock:11,
+        category:"Hachimi",src:chuoiImage,
+        desc:"Squishy chậm tăng",
+        variants:["Vàng"]
+    },
+    {
+        id:9,name:"Mummy",price:140000,stock:8,
+        category:"Moozy",src:xacuopImage,
+        desc:"Squishy chậm tăng",
+        variants:[""]
+    },
+    {
+        id:10,name:"Taba phô mai phủ bột",price:150000,stock:22,
+        category:"Khác",src:daiImage,
+        desc:"Mềm mại",
+        variants:[""]
+    },
+    {
+        id:11,name:"Blue tears",price:120000,stock:13,
+        category:"Duu",src:xanhImage,
+        desc:"Chất vaseline",
+        variants:[""]
+    },
+    {
+        id:12,name:"Coconut oil nhân đất sét",price:125000,stock:10,
+        category:"Khác",src:inisImage,
+        desc:"Vỏ dai, đanh",
+        variants:["Xanh","Hồng"]
+    },
+    {
+        id:13,name:"Gối",price:105000,stock:25,
+        category:"Duu",src:goiImage,
+        desc:"Crunchy squishy",
+        variants:["Hồng","Xanh","Hồng nhạt"]
+    },
+    {
+        id:14,name:"Đậu hũ",price:100000,stock:19,
+        category:"Khác",src:tofuImage,
+        desc:"Crunchy squishy",
+        variants:[""]
+    },
+    {
+        id:15,name:"Cotton candy",price:120000,stock:7,
+        category:"Khác",src:cottonImage,
+        desc:"Mềm mại",
+        variants:[""]
+    }
+];
+
+function loadProducts(){
+    let savedProducts = [];
+
+    try {
+        const raw = localStorage.getItem("gummies_products");
+        const data = JSON.parse(raw || "[]");
+
+        if(Array.isArray(data)){
+            savedProducts = data.filter(p =>
+                p && typeof p === "object" && p.id != null
+            );
+        }
+    } catch(error) {
+        savedProducts = [];
+    }
+
+    const savedMap = new Map(
+        savedProducts.map(p => [String(p.id), p])
+    );
+
+    // ƯU TIÊN DỮ LIỆU TRONG INITIAL PRODUCTS
+    const defaultProducts = initialProducts.map(p => {
+        const saved = savedMap.get(String(p.id));
+
+        const merged = saved
+            ? {...saved, ...p}
+            : {...p};
+
+        merged.variants = Array.isArray(merged.variants)
+            ? [...merged.variants]
+            : [];
+
+        return merged;
+    });
+
+    // GIỮ SẢN PHẨM ĐƯỢC THÊM TỪ ADMIN
+    const defaultIds = new Set(
+        initialProducts.map(p => String(p.id))
+    );
+
+    const extraProducts = savedProducts
+        .filter(p => !defaultIds.has(String(p.id)))
+        .map(p => ({
+            ...p,
+            variants: Array.isArray(p.variants)
+                ? [...p.variants]
+                : []
+        }));
+
+    return [...defaultProducts, ...extraProducts];
+}
+
+function loadStorageArray(key){
+    try{
+        const data = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(data) ? data : [];
+    }catch(error){
+        return [];
+    }
+}
+
+let products = loadProducts();
+let cart = loadStorageArray("gummies_cart");
+let orders = loadStorageArray("gummies_orders");
+
+let activeCategory = "Tất cả";
+let selectedProductId = null;
+let selectedVariant = "Mặc định";
+let pendingVariantProductId = null;
+let pendingOrder = null;
+let paymentProofData = "";
+let isAdmin = false;
+let adminOrderStatusFilter = "Tất cả";
+
+function saveProducts(){
+    localStorage.setItem("gummies_products",JSON.stringify(products));
+}
+function saveCart(){
+    localStorage.setItem("gummies_cart",JSON.stringify(cart));
+}
+function saveOrders(){
+    localStorage.setItem("gummies_orders",JSON.stringify(orders));
+}
+
+function showToast(message){
+    const toast = document.getElementById("toast");
+
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    clearTimeout(window.toastTimer);
+
+    window.toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+    },2500);
+}
+
+function formatMoney(number){
+    return Number(number).toLocaleString("vi-VN")+"đ";
+}
+
+function getProduct(id){
+    return products.find(p => String(p.id) === String(id));
+}
+
+function createUniqueProductId(existingIds = new Set()){
+    let id;
+    do{
+        id = "p"+Math.random().toString(36).slice(2,9).toUpperCase();
+    }while(existingIds.has(String(id)));
+    return id;
+}
+
+function createOrderCode(){
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let code;
+
+    do{
+        code = "";
+        for(let i=0;i<6;i++){
+            code += chars[Math.floor(Math.random()*chars.length)];
+        }
+    }while(orders.some(o => o.payment?.orderCode === code));
+
+    return code;
+}
+
+function escapeHTML(value){
+    return String(value ?? "").replace(/[&<>"']/g,char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[char]);
+}
+
+function openModal(id){
+    document.getElementById(id).classList.add("show");
+}
+
+function closeModal(id){
+    document.getElementById(id).classList.remove("show");
+}
+
+function getCartTotal(){
+    return cart.reduce((sum,item) => {
+        const product = getProduct(item.id);
+        return sum+(product ? product.price*item.qty : 0);
+    },0);
+}
+
+function updateCartCount(){
+    document.getElementById("cartCount").textContent =
+        cart.reduce((sum,item) => sum+item.qty,0);
+}
+
+function renderCategories(){
+    const categories = [
+        "Tất cả",
+        ...new Set(products.map(p => p.category).filter(Boolean))
+    ];
+
+    if(!categories.includes(activeCategory)){
+        activeCategory = "Tất cả";
+    }
+
+    document.getElementById("categoryList").innerHTML =
+        categories.map(category => `
+            <button
+                class="category-btn ${activeCategory === category ? "active" : ""}"
+                data-category="${escapeHTML(category)}"
+                onclick="selectCategory(this.dataset.category)">
+                ${escapeHTML(category)}
+            </button>
+        `).join("");
+}
+
+function selectCategory(category){
+    activeCategory = category;
+    renderCategories();
+    renderProducts();
+}
+
+function productImage(product){
+    return product.src
+        ? `<img src="${escapeHTML(product.src)}" alt="${escapeHTML(product.name)}" onerror="this.onerror=null;this.parentElement.textContent='Chưa có ảnh'">`
+        : `<span>Chưa có ảnh</span>`;
+}
+
+function renderProducts(){
+    const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+    const sort = document.getElementById("sortSelect").value;
+
+    let list = products.filter(p => {
+        const name = String(p.name || "").toLowerCase();
+        const category = String(p.category || "");
+
+        const matchName = name.includes(keyword);
+        const matchCategory =
+            activeCategory === "Tất cả" || category === activeCategory;
+
+        return matchName && matchCategory;
+    });
+
+    if(sort === "low") list.sort((a,b) => Number(a.price)-Number(b.price));
+    if(sort === "high") list.sort((a,b) => Number(b.price)-Number(a.price));
+    if(sort === "name") list.sort((a,b) => String(a.name).localeCompare(String(b.name)));
+
+    const grid = document.getElementById("productGrid");
+
+    if(!list.length){
+        grid.innerHTML = `<div class="empty">Không tìm thấy sản phẩm nào ♡</div>`;
+        return;
+    }
+
+    grid.innerHTML = list.map(p => {
+        const variants = Array.isArray(p.variants) ? p.variants : [];
+
+        return `
+            <div
+                class="product-card"
+                data-id="${escapeHTML(p.id)}"
+                onclick="openDetail(this.dataset.id)"
+                role="button"
+                tabindex="0"
+                onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetail(this.dataset.id)}">
+
+                <div class="product-img">
+                    ${productImage(p)}
+                </div>
+
+                <div class="product-info">
+                    <span class="product-category">${escapeHTML(p.category)}</span>
+
+                    <h3>${escapeHTML(p.name)}</h3>
+
+                    <div class="product-price">${formatMoney(p.price)}</div>
+
+                    <div class="product-stock">Còn ${Number(p.stock)} sản phẩm</div>
+
+                    ${variants.length ? `
+                        <div class="product-variants">
+                            ${variants.map(v => `
+                                <span class="product-variant-tag">${escapeHTML(v)}</span>
+                            `).join("")}
+                        </div>
+                    ` : ""}
+
+                    <div class="product-actions">
+                        <button
+                            class="btn"
+                            data-id="${escapeHTML(p.id)}"
+                            onclick="event.stopPropagation();quickAdd(this.dataset.id)">
+                            Thêm giỏ
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
+function openDetail(id){
+    const p = getProduct(id);
+    if(!p) return;
+
+    selectedProductId = p.id;
+
+    const variants = Array.isArray(p.variants) ? p.variants : [];
+    selectedVariant = variants[0] || "Mặc định";
+
+    document.getElementById("detailContent").innerHTML = `
+        <div class="detail-layout">
+            <div class="detail-image">
+                ${productImage(p)}
+            </div>
+
+            <div class="detail-info">
+                <span class="product-category">${escapeHTML(p.category)}</span>
+
+                <h2>${escapeHTML(p.name)}</h2>
+
+                <div class="detail-price">${formatMoney(p.price)}</div>
+
+                <p>${escapeHTML(p.desc || "Một em squishy đáng yêu đang chờ bạn!")}</p>
+
+                <p><strong>Số lượng còn:</strong> ${Number(p.stock)}</p>
+
+                ${variants.length ? `
+                    <strong>Phân loại:</strong>
+
+                    <div class="variant-list">
+                        ${variants.map((v,i) => `
+                            <button
+                                class="variant-btn ${i === 0 ? "active" : ""}"
+                                data-variant="${escapeHTML(v)}"
+                                onclick="selectVariant(this,this.dataset.variant)">
+                                ${escapeHTML(v)}
+                            </button>
+                        `).join("")}
+                    </div>
+                ` : `
+                    <p class="note">Sản phẩm không có phân loại</p>
+                `}
+
+                <div class="form-group" style="margin-top:15px">
+                    <label for="detailQty">Số lượng muốn mua</label>
+                    <input id="detailQty" type="number" min="1" max="${Math.max(1,Number(p.stock))}" value="1" step="1">
+                </div>
+
+                <button
+                    class="btn"
+                    style="width:100%"
+                    onclick="addToCart(selectedProductId,selectedVariant,Number(document.getElementById('detailQty').value))">
+                    Thêm vào giỏ hàng
+                </button>
+            </div>
+        </div>
+    `;
+
+    openModal("detailModal");
+}
+
+function selectVariant(button,variant){
+    selectedVariant = variant;
+
+    document.querySelectorAll("#detailContent .variant-btn").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+}
+
+function quickAdd(id){
+    const p = getProduct(id);
+    if(!p) return;
+
+    if(Number(p.stock) <= 0){
+        showToast("Sản phẩm hiện đã hết hàng!");
+        return;
+    }
+
+    const variants = Array.isArray(p.variants)
+        ? p.variants.filter(v => String(v).trim() !== "")
+        : [];
+
+    pendingVariantProductId = id;
+    selectedVariant = variants[0] || "Mặc định";
+
+    document.getElementById("variantModalTitle").textContent =
+        "Chọn sản phẩm - "+p.name;
+
+    document.getElementById("variantPickerOptions").innerHTML = variants.length
+        ? variants.map((variant,index) => `
+            <button
+                class="variant-btn ${index === 0 ? "active" : ""}"
+                data-variant="${escapeHTML(variant)}"
+                onclick="selectQuickVariant(this)">
+                ${escapeHTML(variant)}
+            </button>
+        `).join("")
+        : `<p class="note">Sản phẩm không có phân loại</p>`;
+
+    const qtyInput = document.getElementById("quickAddQty");
+    qtyInput.value = 1;
+    qtyInput.max = Number(p.stock);
+
+    openModal("variantModal");
+}
+
+function selectQuickVariant(button){
+    selectedVariant = button.dataset.variant;
+    document.querySelectorAll("#variantPickerOptions .variant-btn").forEach(btn => {
+        btn.classList.toggle("active",btn === button);
+    });
+}
+
+function confirmVariantAdd(index){
+    const buttons = document.querySelectorAll("#variantPickerOptions .variant-btn");
+    const button = buttons[index];
+    if(button) selectQuickVariant(button);
+}
+
+function finishQuickAdd(){
+    const p = getProduct(pendingVariantProductId);
+    if(!p) return;
+
+    const qty = Number(document.getElementById("quickAddQty").value);
+    addToCart(p.id,selectedVariant,qty);
+}
+
+function addToCart(id,variant = "Mặc định",quantity = 1){
+    const p = getProduct(id);
+    const qty = Number(quantity);
+
+    if(!p || Number(p.stock) <= 0){
+        showToast("Sản phẩm hiện đã hết hàng!");
+        return;
+    }
+
+    if(!Number.isInteger(qty) || qty < 1){
+        showToast("Vui lòng nhập số lượng hợp lệ!");
+        return;
+    }
+
+    const variants = Array.isArray(p.variants)
+        ? p.variants.filter(v => String(v).trim() !== "")
+        : [];
+
+    if(variants.length > 0 && !variants.includes(variant)){
+        showToast("Vui lòng chọn phân loại sản phẩm!");
+        return;
+    }
+
+    const existing = cart.find(item =>
+        String(item.id) === String(id) && item.variant === variant
+    );
+
+    const currentQty = existing ? Number(existing.qty) : 0;
+
+    if(currentQty + qty > Number(p.stock)){
+        showToast("Số lượng vượt quá số lượng tồn kho còn lại!");
+        return;
+    }
+
+    if(existing){
+        existing.qty += qty;
+    }else{
+        cart.push({id:p.id,variant,qty});
+    }
+
+    saveCart();
+    updateCartCount();
+
+    closeModal("detailModal");
+    closeModal("variantModal");
+    pendingVariantProductId = null;
+
+    showToast("Đã thêm "+qty+" sản phẩm vào giỏ hàng");
+}
+
+function openCart(){
+    renderCart();
+    openModal("cartModal");
+}
+
+function renderCart(){
+    const container = document.getElementById("cartContent");
+
+    if(!cart.length){
+        container.innerHTML = `<div class="empty">Giỏ hàng của bạn đang trống </div>`;
+        return;
+    }
+
+    container.innerHTML = cart.map((item,index) => {
+        const p = getProduct(item.id);
+        if(!p) return "";
+
+        return `
+            <div class="cart-item">
+                <div class="cart-item-info">
+                    <strong>${escapeHTML(p.name)}</strong>
+                    <small>${escapeHTML(item.variant)} · ${formatMoney(p.price)}</small>
+                </div>
+
+                <div class="qty-control">
+                    <button data-index="${index}" onclick="changeQty(Number(this.dataset.index),-1)">−</button>
+                    <strong>${item.qty}</strong>
+                    <button data-index="${index}" onclick="changeQty(Number(this.dataset.index),1)">+</button>
+                </div>
+
+                <strong>${formatMoney(p.price*item.qty)}</strong>
+
+                <button class="btn btn-small" data-index="${index}" onclick="removeCartItem(Number(this.dataset.index))">×</button>
+            </div>
+        `;
+    }).join("")+`
+        <div class="cart-total">
+            <span>Tổng cộng</span>
+            <span style="color:var(--dark-pink)">${formatMoney(getCartTotal())}</span>
+        </div>
+
+        <button class="btn" style="width:100%" onclick="startCheckout()">
+            Tiến hành đặt hàng 
+        </button>
+    `;
+}
+
+function changeQty(index,amount){
+    const item = cart[index];
+    if(!item) return;
+
+    const p = getProduct(item.id);
+    if(!p) return;
+
+    const newQty = item.qty+amount;
+
+    if(newQty <= 0){
+        cart.splice(index,1);
+    }else if(newQty <= Number(p.stock)){
+        item.qty = newQty;
+    }else{
+        showToast("Không đủ số lượng tồn kho!");
+    }
+
+    saveCart();
+    updateCartCount();
+    renderCart();
+}
+
+function removeCartItem(index){
+    cart.splice(index,1);
+    saveCart();
+    updateCartCount();
+    renderCart();
+    showToast("Đã xóa sản phẩm khỏi giỏ hàng");
+}
+
+function startCheckout(){
+    if(!cart.length){
+        showToast("Giỏ hàng đang trống!");
+        return;
+    }
+
+    for(const item of cart){
+        const p = getProduct(item.id);
+
+        if(!p || item.qty > Number(p.stock)){
+            showToast("Một sản phẩm trong giỏ không còn đủ số lượng!");
+            return;
+        }
+    }
+
+    closeModal("cartModal");
+    document.getElementById("checkoutForm").reset();
+    updatePaymentPreview();
+    openModal("checkoutModal");
+}
+
+function getSelectedPaymentMethod(){
+    return document.querySelector('input[name="paymentMethod"]:checked')?.value || "full";
+}
+
+function updatePaymentPreview(){
+    const total = getCartTotal();
+    const method = getSelectedPaymentMethod();
+
+    const amount = method === "deposit" ? Math.ceil(total*0.5) : total;
+    const remaining = total-amount;
+
+    document.getElementById("paymentPreview").innerHTML = `
+        <div>Tổng giá trị đơn hàng: <strong>${formatMoney(total)}</strong></div>
+        <div>Số tiền cần chuyển: <span class="amount">${formatMoney(amount)}</span></div>
+
+        ${method === "deposit" ? `
+            <div>Số tiền còn lại: <strong>${formatMoney(remaining)}</strong></div>
+        ` : ""}
+    `;
+}
+
+document.getElementById("checkoutForm").addEventListener("submit",function(event){
+    event.preventDefault();
+
+    if(!cart.length){
+        showToast("Giỏ hàng đang trống!");
+        return;
+    }
+
+    const name = document.getElementById("buyerName").value.trim();
+    const phone = document.getElementById("buyerPhone").value.trim();
+    const address = document.getElementById("buyerAddress").value.trim();
+    const note = document.getElementById("buyerNote").value.trim();
+
+    if(!name || !phone || !address){
+        showToast("Vui lòng điền đầy đủ thông tin!");
+        return;
+    }
+
+    const total = getCartTotal();
+    const method = getSelectedPaymentMethod();
+    const amountPaid = method === "deposit" ? Math.ceil(total*0.5) : total;
+    const orderCode = createOrderCode();
+
+    pendingOrder = {
+        id:"order_"+Date.now()+"_"+Math.random().toString(36).slice(2,6),
+        buyer:{name,phone,address,note},
+        items:cart.map(item => ({...item})),
+        total,
+        payment:{
+            method,
+            methodLabel:method === "full" ? "CK Full" : "Cọc 50%",
+            total,
+            amountPaid,
+            remaining:total-amountPaid,
+            orderCode,
+            transferContent:orderCode,
+            bank:{...BANK_INFO}
+        },
+        paymentProof:"",
+        status:"Chờ xác nhận",
+        date:new Date().toLocaleString("vi-VN")
+    };
+
+    paymentProofData = "";
+    document.getElementById("paymentProofInput").value = "";
+    document.getElementById("proofPreview").classList.add("hidden");
+
+    renderPayment();
+    closeModal("checkoutModal");
+    openModal("paymentModal");
+});
+
+function bankIsConfigured(){
+    return BANK_INFO.bankCode !== "YOUR_BANK_CODE" &&
+        BANK_INFO.accountNumber !== "YOUR_ACCOUNT_NUMBER" &&
+        BANK_INFO.accountName !== "YOUR_ACCOUNT_NAME" &&
+        BANK_INFO.bankCode.trim() !== "" &&
+        BANK_INFO.accountNumber.trim() !== "" &&
+        BANK_INFO.accountName.trim() !== "";
+}
+
+function renderPayment(){
+    const payment = pendingOrder.payment;
+    const bank = payment.bank;
+
+    let qrHTML = "";
+
+    if(bankIsConfigured()){
+        const qrURL =
+            `https://img.vietqr.io/image/${encodeURIComponent(bank.bankCode)}-${encodeURIComponent(bank.accountNumber)}-compact2.png`+
+            `?amount=${payment.amountPaid}`+
+            `&addInfo=${encodeURIComponent(payment.orderCode)}`+
+            `&accountName=${encodeURIComponent(bank.accountName)}`;
+
+        qrHTML = `
+            <img src="${qrURL}" alt="Mã QR thanh toán">
+            <p class="note">Quét mã QR bằng ứng dụng ngân hàng để thanh toán</p>
+        `;
+    }else{
+        qrHTML = `
+            <div class="qr-placeholder">
+                <strong>Chưa thiết lập thông tin ngân hàng.</strong><br>
+                Bạn cần điền BANK_INFO trong code để hiển thị mã QR
+            </div>
+        `;
+    }
+
+    document.getElementById("paymentContent").innerHTML = `
+        <div class="payment-summary">
+            <div>Mã đơn hàng:</div>
+            <div class="order-code">${escapeHTML(payment.orderCode)}</div>
+
+            <div>Tổng đơn hàng: <strong>${formatMoney(payment.total)}</strong></div>
+            <div>Hình thức: <strong>${escapeHTML(payment.methodLabel)}</strong></div>
+            <div>Số tiền cần chuyển:</div>
+            <div class="amount">${formatMoney(payment.amountPaid)}</div>
+
+            ${payment.remaining > 0 ? `
+                <div>Số tiền còn lại: <strong>${formatMoney(payment.remaining)}</strong></div>
+            ` : ""}
+        </div>
+
+        <div class="qr-area">
+            <strong>Thông tin chuyển khoản</strong>
+            ${qrHTML}
+
+            <p><strong>Ngân hàng:</strong> ${escapeHTML(bank.bankCode)}</p>
+            <p><strong>Số tài khoản:</strong> ${escapeHTML(bank.accountNumber)}</p>
+            <p><strong>Chủ tài khoản:</strong> ${escapeHTML(bank.accountName)}</p>
+            <p><strong>Nội dung chuyển khoản:</strong></p>
+
+            <div class="order-code">${escapeHTML(payment.orderCode)}</div>
+
+            <button class="btn btn-outline btn-small"
+                data-code="${escapeHTML(payment.orderCode)}"
+                onclick="copyOrderCode(this.dataset.code)">
+                Sao chép mã đơn hàng
+            </button>
+        </div>
+
+        <p class="note">Vui lòng nhập chính xác mã đơn hàng vào nội dung chuyển khoản.</p>
+    `;
+}
+
+function copyOrderCode(code){
+    if(navigator.clipboard && window.isSecureContext){
+        navigator.clipboard.writeText(code)
+            .then(() => showToast("Đã sao chép mã đơn hàng!"))
+            .catch(() => prompt("Sao chép mã đơn hàng:",code));
+    }else{
+        prompt("Sao chép mã đơn hàng:",code);
+    }
+}
+
+document.getElementById("paymentProofInput").addEventListener("change",function(event){
+    const file = event.target.files[0];
+
+    if(!file){
+        paymentProofData = "";
+        return;
+    }
+
+    if(!file.type.startsWith("image/")){
+        showToast("Vui lòng chọn một tệp hình ảnh!");
+        this.value = "";
+        return;
+    }
+
+    if(file.size > 10*1024*1024){
+        showToast("Ảnh quá lớn. Vui lòng chọn ảnh dưới 10MB!");
+        this.value = "";
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(e){
+        const image = new Image();
+
+        image.onload = function(){
+            const maxSize = 1000;
+            let width = image.width;
+            let height = image.height;
+
+            if(width > maxSize || height > maxSize){
+                const ratio = Math.min(maxSize/width,maxSize/height);
+                width = Math.round(width*ratio);
+                height = Math.round(height*ratio);
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+
+            const context = canvas.getContext("2d");
+            context.drawImage(image,0,0,width,height);
+
+            paymentProofData = canvas.toDataURL("image/jpeg",0.7);
+
+            const preview = document.getElementById("proofPreview");
+            preview.src = paymentProofData;
+            preview.classList.remove("hidden");
+
+            showToast("Đã tải ảnh xác nhận lên!");
+        };
+
+        image.onerror = function(){
+            showToast("Không thể đọc ảnh này!");
+        };
+
+        image.src = e.target.result;
+    };
+
+    reader.readAsDataURL(file);
+});
+
+function confirmOrder(){
+    if(!pendingOrder){
+        showToast("Không tìm thấy thông tin đơn hàng!");
+        return;
+    }
+
+    if(!paymentProofData){
+        showToast("Vui lòng tải ảnh xác nhận chuyển khoản!");
+        return;
+    }
+
+    for(const item of pendingOrder.items){
+        const p = getProduct(item.id);
+
+        if(!p || Number(p.stock) < item.qty){
+            showToast("Sản phẩm không còn đủ hàng. Vui lòng kiểm tra lại giỏ hàng!");
+            return;
+        }
+    }
+
+    const orderToSave = pendingOrder;
+    const oldStocks = pendingOrder.items.map(item => ({
+        id:item.id,
+        stock:getProduct(item.id).stock
+    }));
+
+    try{
+        orderToSave.paymentProof = paymentProofData;
+        orders.push(orderToSave);
+
+        for(const item of orderToSave.items){
+            const p = getProduct(item.id);
+            p.stock -= item.qty;
+        }
+
+        saveOrders();
+        saveProducts();
+
+        cart = [];
+        saveCart();
+        updateCartCount();
+
+        const code = orderToSave.payment.orderCode;
+
+        closeModal("paymentModal");
+        closeModal("cartModal");
+
+        showToast("Đặt hàng thành công! Mã đơn: "+code);
+
+        pendingOrder = null;
+        paymentProofData = "";
+
+        renderProducts();
+        if(isAdmin){
+            renderAdminProducts();
+            renderAdminOverview();
+            renderAdminOrders();
+            renderAdminCart();
+            renderAdminCustomers();
+        }
+    }catch(error){
+        orders = orders.filter(o => o.id !== orderToSave.id);
+
+        oldStocks.forEach(item => {
+            const p = getProduct(item.id);
+            if(p) p.stock = item.stock;
+        });
+
+        saveOrders();
+        saveProducts();
+
+        showToast("Không thể lưu đơn hàng. Ảnh có thể quá lớn hoặc bộ nhớ trình duyệt đã đầy.");
+    }
+}
+
+const ADMIN_PASSWORD = "admin123";
+
+function openOrderTracking(){
+    document.getElementById("trackingForm").reset();
+    document.getElementById("trackingResult").innerHTML = "";
+    openModal("trackingModal");
+}
+
+const ORDER_TRACKING_STEPS = [
+    "Chờ xác nhận",
+    "Đã xác nhận thanh toán",
+    "Đang chuẩn bị hàng",
+    "Đang giao hàng",
+    "Hoàn thành",
+    "Đã hủy"
+];
+
+function normalizePhone(phone){
+    return String(phone || "").replace(/\\D/g,"");
+}
+
+function renderCustomerOrderTracking(order){
+    const status = order.status || "Chờ xác nhận";
+    const currentIndex = ORDER_TRACKING_STEPS.indexOf(status);
+    const isCancelled = status === "Đã hủy";
+    const stepsHTML = ORDER_TRACKING_STEPS.filter(step => step !== "Đã hủy").map((step,index) => {
+        const done = !isCancelled && currentIndex >= index;
+        const current = !isCancelled && currentIndex === index;
+        return `
+            <div class="tracking-step ${done ? "done" : ""} ${current ? "current" : ""}">
+                <span class="tracking-dot">${done ? "✓" : index+1}</span>
+                <span>${escapeHTML(step)}${current ? " · Hiện tại" : ""}</span>
+            </div>
+        `;
+    }).join("");
+
+    const itemsHTML = (order.items || []).map(item => {
+        const product = getProduct(item.id);
+        const name = item.name || product?.name || "Sản phẩm";
+        return `<li>${escapeHTML(name)}${item.variant ? ` (${escapeHTML(item.variant)})` : ""} × ${Number(item.qty || 0)}</li>`;
+    }).join("");
+
+    return `
+        <div class="tracking-card">
+            <h3 style="color:var(--dark-pink);margin-bottom:8px">Đơn hàng #${escapeHTML(order.payment?.orderCode || "N/A")}</h3>
+            <p><strong>Ngày đặt:</strong> ${escapeHTML(order.date || "")}</p>
+            <p><strong>Người nhận:</strong> ${escapeHTML(order.buyer?.name || "")}</p>
+            <p><strong>Tổng tiền:</strong> ${formatMoney(order.total || 0)}</p>
+            <p><strong>Sản phẩm:</strong></p>
+            <ul style="padding-left:20px;margin:4px 0 12px">${itemsHTML || "<li>Không có thông tin sản phẩm</li>"}</ul>
+            <p><strong>Trạng thái hiện tại:</strong> <span style="color:var(--dark-pink)">${escapeHTML(status)}</span></p>
+            ${isCancelled ? `<div class="tracking-cancelled">Đơn hàng đã bị hủy.</div>` : `<div style="margin-top:14px"><strong>Tiến độ đơn hàng</strong>${stepsHTML}</div>`}
+        </div>
+    `;
+}
+
+document.getElementById("trackingForm").addEventListener("submit",function(event){
+    event.preventDefault();
+    const phone = normalizePhone(document.getElementById("trackingPhone").value);
+    const result = document.getElementById("trackingResult");
+
+    if(phone.length < 9 || phone.length > 11){
+        result.innerHTML = `<p class="note" style="margin-top:15px;color:#c75e71;font-weight:800">Vui lòng nhập số điện thoại hợp lệ.</p>`;
+        return;
+    }
+
+    const customerOrders = orders
+        .filter(order => normalizePhone(order.buyer?.phone) === phone)
+        .sort((a,b) => String(b.date || "").localeCompare(String(a.date || "")));
+
+    if(!customerOrders.length){
+        result.innerHTML = `<p class="note" style="margin-top:15px;color:#c75e71;font-weight:800">Không tìm thấy đơn hàng nào gắn với số điện thoại này.</p>`;
+        return;
+    }
+
+    const grouped = [...ORDER_TRACKING_STEPS].map(status => ({
+        status,
+        items: customerOrders.filter(order => (order.status || "Chờ xác nhận") === status)
+    })).filter(group => group.items.length);
+
+    result.innerHTML = `
+        <div style="margin-top:18px">
+            <h3 style="color:var(--dark-pink)">Tìm thấy ${customerOrders.length} đơn hàng</h3>
+            <p class="note">Các đơn được phân loại theo tiến độ hiện tại.</p>
+            ${grouped.map(group => `
+                <h4 class="status-group-title">${escapeHTML(group.status)} (${group.items.length})</h4>
+                ${group.items.map(renderCustomerOrderTracking).join("")}
+            `).join("")}
+        </div>
+    `;
+});
+
+function openAdminLogin(){
+    document.getElementById("adminPassword").value = "";
+    openModal("adminLoginModal");
+}
+
+function loginAdmin(){
+    const password = document.getElementById("adminPassword").value;
+
+    if(password !== ADMIN_PASSWORD){
+        showToast("Mật khẩu không chính xác!");
+        return;
+    }
+
+    isAdmin = true;
+    closeModal("adminLoginModal");
+    document.getElementById("adminView").classList.remove("hidden");
+
+    renderAdminOverview();
+    renderAdminProducts();
+    renderAdminOrders();
+    renderAdminCart();
+    renderAdminCustomers();
+    adminTab("overview",document.querySelector(".side-btn"));
+
+    showToast("Đăng nhập Admin thành công!");
+}
+
+function showShop(){
+    document.getElementById("adminView").classList.add("hidden");
+    isAdmin = false;
+}
+
+function adminTab(tab,button){
+    if(!isAdmin) return;
+
+    document.querySelectorAll(".admin-section").forEach(section => section.classList.remove("active"));
+    document.querySelectorAll(".side-btn").forEach(btn => btn.classList.remove("active"));
+
+    const section = document.getElementById(tab+"Section");
+    if(section) section.classList.add("active");
+    if(button) button.classList.add("active");
+
+    if(tab === "overview") renderAdminOverview();
+    if(tab === "products") renderAdminProducts();
+    if(tab === "orders") renderAdminOrders();
+    if(tab === "cart") renderAdminCart();
+    if(tab === "customers") renderAdminCustomers();
+}
+
+function renderAdminOverview(){
+    const customerMap = new Map();
+    orders.forEach(order => {
+        const phone = String(order.buyer?.phone || "").trim();
+        if(!phone) return;
+        if(!customerMap.has(phone)) customerMap.set(phone,{});
+    });
+
+    const completedRevenue = orders
+        .filter(order => order.status === "Hoàn thành")
+        .reduce((sum,order) => sum + Number(order.total || 0),0);
+
+    document.getElementById("overviewProductCount").textContent = products.length;
+    document.getElementById("overviewOrderCount").textContent = orders.length;
+    document.getElementById("overviewCustomerCount").textContent = customerMap.size;
+    document.getElementById("overviewRevenue").textContent = formatMoney(completedRevenue);
+
+    const recent = [...orders].reverse().slice(0,5);
+    document.getElementById("overviewRecentOrders").innerHTML = recent.length
+        ? recent.map(order => `
+            <tr>
+                <td><strong>${escapeHTML(order.payment?.orderCode || "N/A")}</strong></td>
+                <td>${escapeHTML(order.buyer?.name || "")}</td>
+                <td>${formatMoney(order.total || 0)}</td>
+                <td>${escapeHTML(order.status || "Chờ xác nhận")}</td>
+            </tr>
+        `).join("")
+        : `<tr><td colspan="4" class="admin-empty">Chưa có đơn hàng nào</td></tr>`;
+}
+
+function renderAdminCart(){
+    const tbody = document.getElementById("adminCartList");
+    if(!tbody) return;
+
+    if(!cart.length){
+        tbody.innerHTML = `<tr><td colspan="5" class="admin-empty">Giỏ hàng hiện đang trống</td></tr>`;
+        document.getElementById("adminCartTotal").textContent = "Tổng cộng: 0đ";
+        return;
+    }
+
+    tbody.innerHTML = cart.map((item,index) => {
+        const p = getProduct(item.id);
+        if(!p) return "";
+        return `
+            <tr>
+                <td><strong>${escapeHTML(p.name)}</strong></td>
+                <td>${escapeHTML(item.variant || "Mặc định")}</td>
+                <td>${Number(item.qty)}</td>
+                <td>${formatMoney(Number(p.price)*Number(item.qty))}</td>
+                <td><button class="admin-action" data-index="${index}" onclick="adminRemoveCartItem(Number(this.dataset.index))">Xóa</button></td>
+            </tr>
+        `;
+    }).join("");
+
+    document.getElementById("adminCartTotal").textContent = "Tổng cộng: "+formatMoney(getCartTotal());
+}
+
+function adminRemoveCartItem(index){
+    if(!isAdmin || !cart[index]) return;
+    cart.splice(index,1);
+    saveCart();
+    updateCartCount();
+    renderAdminCart();
+    showToast("Đã xóa sản phẩm khỏi giỏ hàng");
+}
+
+function renderAdminCustomers(){
+    const tbody = document.getElementById("adminCustomerList");
+    if(!tbody) return;
+
+    const customers = new Map();
+    orders.forEach(order => {
+        const buyer = order.buyer || {};
+        const key = String(buyer.phone || buyer.name || "").trim();
+        if(!key) return;
+
+        if(!customers.has(key)){
+            customers.set(key,{
+                name:buyer.name || "",
+                phone:buyer.phone || "",
+                address:buyer.address || "",
+                count:0,
+                total:0
+            });
+        }
+
+        const customer = customers.get(key);
+        customer.count++;
+        customer.total += Number(order.total || 0);
+    });
+
+    const list = [...customers.entries()];
+    tbody.innerHTML = list.length
+        ? list.map(([key,customer]) => `
+            <tr>
+                <td><strong>${escapeHTML(customer.name)}</strong></td>
+                <td>${escapeHTML(customer.phone)}</td>
+                <td>${escapeHTML(customer.address)}</td>
+                <td>${customer.count}</td>
+                <td>${formatMoney(customer.total)}</td>
+                <td><button class="admin-action" data-phone="${escapeHTML(customer.phone || key)}" onclick="viewCustomerOrders(this.dataset.phone)">Xem đơn hàng</button></td>
+            </tr>
+        `).join("")
+        : `<tr><td colspan="6" class="admin-empty">Chưa có thông tin khách hàng.</td></tr>`;
+}
+
+function viewCustomerOrders(phone){
+    if(!isAdmin) return;
+    const panel = document.getElementById("customerOrdersDetail");
+    const normalized = normalizePhone(phone);
+    const customerOrders = orders.filter(order => normalizePhone(order.buyer?.phone) === normalized);
+
+    if(!customerOrders.length){
+        panel.innerHTML = `<div class="customer-orders-panel">Không tìm thấy đơn hàng của khách hàng này.</div>`;
+        return;
+    }
+
+    const customerName = customerOrders[0].buyer?.name || "Khách hàng";
+    const grouped = [...ORDER_TRACKING_STEPS].map(status => ({
+        status,
+        items: [...customerOrders].reverse().filter(order => (order.status || "Chờ xác nhận") === status)
+    })).filter(group => group.items.length);
+
+    panel.innerHTML = `
+        <div class="customer-orders-panel">
+            <div class="admin-panel-head"><h2>Đơn hàng của ${escapeHTML(customerName)}</h2><button class="admin-action" onclick="document.getElementById('customerOrdersDetail').innerHTML=''">Đóng</button></div>
+            ${grouped.map(group => `
+                <h3 class="status-group-title">${escapeHTML(group.status)} (${group.items.length})</h3>
+                ${group.items.map(order => `
+                    <div class="customer-order-card">
+                        <p><strong>Mã đơn:</strong> ${escapeHTML(order.payment?.orderCode || "N/A")}</p>
+                        <p><strong>Ngày đặt:</strong> ${escapeHTML(order.date || "")}</p>
+                        <p><strong>Sản phẩm:</strong> ${(order.items || []).map(item => `${escapeHTML(item.name || getProduct(item.id)?.name || "Sản phẩm")} × ${Number(item.qty || 0)}${item.variant ? ` (${escapeHTML(item.variant)})` : ""}`).join(", ")}</p>
+                        <p><strong>Tổng tiền:</strong> ${formatMoney(order.total || 0)}</p>
+                        <p><strong>Trạng thái:</strong> <span class="status">${escapeHTML(order.status || "Chờ xác nhận")}</span></p>
+                    </div>
+                `).join("")}
+            `).join("")}
+        </div>
+    `;
+}
+
+document.getElementById("productForm").addEventListener("submit",function(event){
+    event.preventDefault();
+    if(!isAdmin) return;
+
+    const id = document.getElementById("editProductId").value;
+    const name = document.getElementById("productName").value.trim();
+    const price = Number(document.getElementById("productPrice").value);
+    const stock = Number(document.getElementById("productStock").value);
+    const category = document.getElementById("productCategory").value.trim();
+    const src = document.getElementById("productSrc").value.trim();
+    const desc = document.getElementById("productDesc").value.trim();
+
+    const variantsText = document.getElementById("productVariants").value.trim();
+    const variants = variantsText
+        ? variantsText.split(",").map(v => v.trim()).filter(Boolean)
+        : [];
+
+    if(!name || !category || price < 0 || stock < 0 ||
+       !Number.isFinite(price) || !Number.isFinite(stock)){
+        showToast("Vui lòng kiểm tra lại thông tin sản phẩm!");
+        return;
+    }
+
+    if(id){
+        const index = products.findIndex(p => String(p.id) === String(id));
+
+        if(index === -1){
+            showToast("Không tìm thấy sản phẩm cần sửa!");
+            return;
+        }
+
+        products[index] = {
+            ...products[index],
+            name,price,stock,category,src,desc,variants
+        };
+
+        showToast("Đã cập nhật sản phẩm!");
+    }else{
+        const newProduct = {
+            id:createUniqueProductId(new Set(products.map(p => String(p.id)))),
+            name,price,stock,category,src,desc,variants
+        };
+
+        products.push(newProduct);
+        showToast("Đã thêm sản phẩm mới!");
+    }
+
+    saveProducts();
+    resetProductForm();
+    renderAdminProducts();
+    renderAdminOverview();
+    renderCategories();
+    renderProducts();
+});
+
+function editProduct(id){
+    const p = getProduct(id);
+    if(!p) return;
+
+    document.getElementById("editProductId").value = p.id;
+    document.getElementById("productName").value = p.name;
+    document.getElementById("productPrice").value = p.price;
+    document.getElementById("productStock").value = p.stock;
+    document.getElementById("productCategory").value = p.category;
+    document.getElementById("productSrc").value = p.src || "";
+    document.getElementById("productDesc").value = p.desc || "";
+    document.getElementById("productVariants").value = (p.variants || []).join(", ");
+
+    document.getElementById("productFormTitle").textContent = "Chỉnh sửa sản phẩm";
+
+    document.getElementById("productsSection").scrollTo({
+        top:0,
+        behavior:"smooth"
+    });
+}
+
+function deleteProduct(id){
+    const p = getProduct(id);
+    if(!p) return;
+
+    if(!confirm(`Bạn có chắc muốn xóa "${p.name}"?`)) return;
+
+    products = products.filter(item => String(item.id) !== String(id));
+    cart = cart.filter(item => String(item.id) !== String(id));
+
+    saveProducts();
+    saveCart();
+
+    updateCartCount();
+    renderAdminProducts();
+    renderAdminOverview();
+    renderAdminCart();
+    renderCategories();
+    renderProducts();
+
+    showToast("Đã xóa sản phẩm!");
+}
+
+function resetProductForm(){
+    document.getElementById("productForm").reset();
+    document.getElementById("editProductId").value = "";
+    document.getElementById("productFormTitle").textContent = "Thêm sản phẩm mới";
+}
+
+function renderAdminProducts(){
+    const tbody = document.getElementById("adminProductList");
+
+    tbody.innerHTML = products.map(p => `
+        <tr>
+            <td>
+                <div class="admin-product-cell">
+                    <div class="admin-thumb">${p.src ? `<img src="${escapeHTML(p.src)}" alt="">` : "Chưa có ảnh"}</div>
+                    <strong>${escapeHTML(p.name)}</strong>
+                </div>
+            </td>
+            <td>${formatMoney(p.price)}</td>
+            <td>${Number(p.stock)}</td>
+            <td>${escapeHTML(p.category)}</td>
+            <td>
+                <div class="admin-actions">
+                    <button class="admin-action" data-id="${escapeHTML(p.id)}" onclick="editProduct(this.dataset.id)">Sửa</button>
+                    <button class="admin-action" data-id="${escapeHTML(p.id)}" onclick="deleteProduct(this.dataset.id)">Xóa</button>
+                </div>
+            </td>
+        </tr>
+    `).join("");
+}
+
+function renderAdminOrders(){
+    const tbody = document.getElementById("adminOrderList");
+    const filterBox = document.getElementById("adminOrderStatusFilters");
+    const statuses = ["Tất cả",...ORDER_TRACKING_STEPS];
+    if(filterBox){
+        filterBox.innerHTML = statuses.map(status => {
+            const count = status === "Tất cả"
+                ? orders.length
+                : orders.filter(order => (order.status || "Chờ xác nhận") === status).length;
+            return `<button class="status-filter-btn ${adminOrderStatusFilter === status ? "active" : ""}" onclick="setAdminOrderStatusFilter('${status}')">${status} (${count})</button>`;
+        }).join("");
+    }
+
+    const filteredOrders = [...orders].reverse().filter(order =>
+        adminOrderStatusFilter === "Tất cả" ||
+        (order.status || "Chờ xác nhận") === adminOrderStatusFilter
+    );
+
+    if(!filteredOrders.length){
+        tbody.innerHTML = `<tr><td colspan="6" class="admin-empty">Không có đơn hàng trong mục này.</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = filteredOrders.map(order => `
+        <tr>
+            <td><strong>${escapeHTML(order.payment?.orderCode || "N/A")}</strong></td>
+            <td>${escapeHTML(order.buyer?.name || "")}<br><small>${escapeHTML(order.buyer?.phone || "")}</small></td>
+            <td>${formatMoney(order.total)}</td>
+            <td>${escapeHTML(order.payment?.methodLabel || "")}</td>
+            <td><span class="status">${escapeHTML(order.status || "Chờ xác nhận")}</span></td>
+            <td>
+                <div class="admin-actions">
+                    <button class="admin-action" data-id="${escapeHTML(order.id)}" onclick="viewOrder(this.dataset.id)">Chi tiết</button>
+                    <select class="admin-status-select" data-id="${escapeHTML(order.id)}" aria-label="Cập nhật trạng thái đơn hàng" onchange="updateOrderStatus(this.dataset.id,this.value)">
+                        ${ORDER_TRACKING_STEPS.map(status => `<option value="${status}" ${(order.status || "Chờ xác nhận") === status ? "selected" : ""}>${status}</option>`).join("")}
+                    </select>
+                </div>
+            </td>
+        </tr>
+    `).join("");
+}
+
+function setAdminOrderStatusFilter(status){
+    adminOrderStatusFilter = status;
+    renderAdminOrders();
+}
+
+function viewOrder(id){
+    const order = orders.find(o => String(o.id) === String(id));
+    if(!order) return;
+
+    const payment = order.payment || {};
+    const bank = payment.bank || {};
+
+    const itemsHTML = (order.items || []).map(item => {
+        const p = getProduct(item.id);
+
+        return `
+            <p>
+                ${escapeHTML(p?.name || "Sản phẩm đã xóa")}
+                (${escapeHTML(item.variant || "Mặc định")})
+                × ${Number(item.qty)}
+            </p>
+        `;
+    }).join("");
+
+    document.getElementById("adminOrderDetail").innerHTML = `
+        <div class="order-detail">
+            <h3>Chi tiết đơn hàng</h3>
+
+            <p><strong>Mã đơn:</strong> ${escapeHTML(payment.orderCode || "")}</p>
+            <p><strong>Khách hàng:</strong> ${escapeHTML(order.buyer?.name || "")}</p>
+            <p><strong>Số điện thoại:</strong> ${escapeHTML(order.buyer?.phone || "")}</p>
+            <p><strong>Địa chỉ:</strong> ${escapeHTML(order.buyer?.address || "")}</p>
+            <p><strong>Ghi chú:</strong> ${escapeHTML(order.buyer?.note || "Không có")}</p>
+            <p><strong>Ngày đặt:</strong> ${escapeHTML(order.date || "")}</p>
+
+            <hr style="border:0;border-top:1px solid #f0dce5;margin:12px 0">
+
+            <h4>Sản phẩm</h4>
+            ${itemsHTML}
+
+            <p><strong>Tổng đơn:</strong> ${formatMoney(order.total)}</p>
+            <p><strong>Phương thức:</strong> ${escapeHTML(payment.methodLabel || "")}</p>
+            <p><strong>Đã chuyển:</strong> ${formatMoney(payment.amountPaid || 0)}</p>
+            <p><strong>Còn lại:</strong> ${formatMoney(payment.remaining || 0)}</p>
+
+            <hr style="border:0;border-top:1px solid #f0dce5;margin:12px 0">
+
+            <h4>Thông tin chuyển khoản</h4>
+            <p><strong>Ngân hàng:</strong> ${escapeHTML(bank.bankCode || "")}</p>
+            <p><strong>Số tài khoản:</strong> ${escapeHTML(bank.accountNumber || "")}</p>
+            <p><strong>Chủ tài khoản:</strong> ${escapeHTML(bank.accountName || "")}</p>
+            <p><strong>Nội dung:</strong> ${escapeHTML(payment.transferContent || "")}</p>
+
+            <hr style="border:0;border-top:1px solid #f0dce5;margin:12px 0">
+
+            <h4>Ảnh xác nhận thanh toán</h4>
+
+            ${order.paymentProof ? `
+                <img src="${order.paymentProof}" alt="Ảnh xác nhận thanh toán">
+                <a href="${order.paymentProof}"
+                    download="payment-proof-${escapeHTML(payment.orderCode || "order")}.jpg">
+                    Tải ảnh xác nhận
+                </a>
+            ` : `<p>Chưa có ảnh xác nhận</p>`}
+        </div>
+    `;
+}
+
+function updateOrderStatus(id,newStatus){
+    const order = orders.find(o => String(o.id) === String(id));
+    if(!order) return;
+
+    const options = [
+        "Chờ xác nhận",
+        "Đã xác nhận thanh toán",
+        "Đang chuẩn bị hàng",
+        "Đang giao hàng",
+        "Hoàn thành",
+        "Đã hủy"
+    ];
+
+    if(!options.includes(newStatus)){
+        showToast("Trạng thái không hợp lệ!");
+        renderAdminOrders();
+        return;
+    }
+
+    order.status = newStatus;
+    saveOrders();
+    renderAdminOrders();
+    renderAdminOverview();
+    renderAdminCustomers();
+    showToast("Đã cập nhật trạng thái đơn hàng!");
+}
+
+function init(){
+    renderCategories();
+    renderProducts();
+    updateCartCount();
+}
+
+init();
+
+</script>
+</body>
+</html>
